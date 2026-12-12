@@ -1,0 +1,13 @@
+# Saída de compilação
+out/
+bin/
+*.class
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
