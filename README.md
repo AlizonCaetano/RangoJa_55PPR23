@@ -49,9 +49,9 @@ java -cp out br.udesc.ceavi.ppr.rangoja.Main
 
 | Código      | Requisito                                                      | Entrega | Status   |
 | ----------- | -------------------------------------------------------------- | ------- | -------- |
-| RF01        | Cadastro de restaurantes e itens de cardápio                   | E1      | Pendente |
-| RF02        | Pedidos com um ou mais itens e cálculo do subtotal             | E1      | Pendente |
-| RF03        | Configurações globais e identificadores únicos de pedido       | E1      | Pendente |
+| RF01        | Cadastro de restaurantes e itens de cardápio                   | E1      | Pronto   |
+| RF02        | Pedidos com um ou mais itens e cálculo do subtotal             | E1      | Pronto   |
+| RF03        | Configurações globais e identificadores únicos de pedido       | E1      | Pronto   |
 | RF04        | Pedidos conforme o canal de venda                              | E1      | Pendente |
 | RF05        | Pagamento por diferentes provedores                            | E1      | Pendente |
 | RF06 a RF09 | Lanches personalizados, rastreamento, checkout e extras        | E2      | Pendente |
@@ -63,7 +63,7 @@ Valores monetários são representados com `BigDecimal`, para evitar erros de ar
 
 | Padrão           | Categoria      | Entrega | Status   |
 | ---------------- | -------------- | ------- | -------- |
-| Singleton        | Criacional     | E1      | Pendente |
+| Singleton        | Criacional     | E1      | Pronto   |
 | Factory Method   | Criacional     | E1      | Pendente |
 | Abstract Factory | Criacional     | E1      | Pendente |
 | Builder          | Criacional     | E2      | Pendente |
@@ -115,15 +115,22 @@ RangoJa_55PPR23/
 ├── Dockerfile
 ├── README.md
 ├── docs/
+│   ├── diagramas/
+│   │   ├── singleton.png
+│   │   └── singleton.uxf
+│   ├── 02 - Projeto RangoJá - Enunciado.pdf
+│   ├── diagrama_inicial.pdf
 │   └── padroes.md
 └── src/
     └── br/udesc/ceavi/ppr/rangoja/
-          ├── Cliente.java
-          ├── Entregador.java
-          ├── ItemCardapio.java
-          ├── Main.javaJá a
-          ├── Pedido.java
-          └── Restaurante.java
+        ├── Cliente.java
+        ├── ConfiguracaoPlataforma.java
+        ├── Entregador.java
+        ├── GeradorIdPedido.java
+        ├── ItemCardapio.java
+        ├── Main.java
+        ├── Pedido.java
+        └── Restaurante.java
 ```
 
 ## Declaração de uso de IA
@@ -132,6 +139,7 @@ A equipe usa ferramentas de IA como apoio no projeto, conforme permitido pelo en
 
 - organizar o backlog e a estrutura inicial do repositório;
 - gerar código a partir das decisões de projeto tomadas pela equipe;
-- revisar documentação.
+- revisar documentação;
+- redesenhar os diagramas de classes a partir dos esboços feitos pela equipe no UMLet (os arquivos `.uxf` ficam em `docs/diagramas/`).
 
 As decisões de projeto (escolha das classes, interfaces e de onde cada padrão se aplica) são da equipe. Todo código gerado com apoio de IA é revisado por um integrante antes de entrar na `main`, e os commits correspondentes são marcados com o prefixo `[IA]`. Qualquer integrante está preparado para explicar qualquer parte do código.
