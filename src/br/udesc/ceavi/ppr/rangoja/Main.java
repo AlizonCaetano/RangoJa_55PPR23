@@ -7,6 +7,10 @@ import br.udesc.ceavi.ppr.rangoja.factory.PedidoDeliveryFactory;
 import br.udesc.ceavi.ppr.rangoja.factory.PedidoFactory;
 import br.udesc.ceavi.ppr.rangoja.factory.PedidoPresencialFactory;
 import br.udesc.ceavi.ppr.rangoja.model.*;
+import br.udesc.ceavi.ppr.rangoja.pagamento.PagamentoFactory;
+import br.udesc.ceavi.ppr.rangoja.pagamento.PagFacilFactory;
+import br.udesc.ceavi.ppr.rangoja.pagamento.BancoDoValeFactory;
+import br.udesc.ceavi.ppr.rangoja.pagamento.ServicoPagamento;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -62,5 +66,25 @@ public class Main {
                 + " [" + pedidoApp.getCanal() + "]"
                 + " | Rastreamento: " + pedidoApp.gerarRastreamento()
                 + " | Subtotal: " + REAL.format(pedidoApp.getSubtotal()));
+        
+        
+        
+        System.out.println("\n=== RF05 - PAGAMENTOS ===");
+
+        PagamentoFactory pagFacil = new PagFacilFactory();
+        PagamentoFactory bancoDoVale = new BancoDoValeFactory();
+
+        ServicoPagamento servicoPagFacil = new ServicoPagamento(pagFacil);
+        ServicoPagamento servicoBancoDoVale = new ServicoPagamento(bancoDoVale);
+
+        System.out.println(servicoPagFacil.pagar(
+                pedidoPresencial.getNumero(), pedidoPresencial.getSubtotal()));
+
+        System.out.println(servicoBancoDoVale.pagar(
+                pedidoApp.getNumero(), pedidoApp.getSubtotal()));
+
+        // Teste de recusa pelo antifraude
+        System.out.println(servicoPagFacil.pagar(
+                pedidoDelivery.getNumero(), new BigDecimal("750.00")));        
     }
 }
