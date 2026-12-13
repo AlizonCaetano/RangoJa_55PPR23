@@ -53,7 +53,7 @@ java -cp out br.udesc.ceavi.ppr.rangoja.Main
 | RF02        | Pedidos com um ou mais itens e cálculo do subtotal             | E1      | Pronto   |
 | RF03        | Configurações globais e identificadores únicos de pedido       | E1      | Pronto   |
 | RF04        | Pedidos conforme o canal de venda                              | E1      | Pendente |
-| RF05        | Pagamento por diferentes provedores                            | E1      | Pendente |
+| RF05        | Pagamento por diferentes provedores                            | E1      | Pronto   |
 | RF06 a RF09 | Lanches personalizados, rastreamento, checkout e extras        | E2      | Pendente |
 | RF10 a RF14 | Frete e cupons, fluxo do pedido, status, carrinho e menu final | E3      | Pendente |
 
@@ -65,7 +65,7 @@ Valores monetários são representados com `BigDecimal`, para evitar erros de ar
 | ---------------- | -------------- | ------- | -------- |
 | Singleton        | Criacional     | E1      | Pronto   |
 | Factory Method   | Criacional     | E1      | Pendente |
-| Abstract Factory | Criacional     | E1      | Pendente |
+| Abstract Factory | Criacional     | E1      | Pronto   |
 | Builder          | Criacional     | E2      | Pendente |
 | Adapter          | Estrutural     | E2      | Pendente |
 | Facade           | Estrutural     | E2      | Pendente |
@@ -119,6 +119,7 @@ RangoJa_55PPR23/
 │   │   ├── diagrama_inicial.pdf
 │   │   ├── factory_method.png
 │   │   └── singleton.png
+|   |   └── abstract_factory.png
 │   ├── 02 - Projeto RangoJá - Enunciado.pdf
 │   └── padroes.md
 └── src/
@@ -133,16 +134,29 @@ RangoJa_55PPR23/
         │   ├── PedidoDeliveryFactory.java
         │   └── PedidoAppFactory.java
         └── model/
-            ├── Pedido.java
-            ├── PedidoPresencial.java
-            ├── PedidoDelivery.java
-            ├── PedidoApp.java
-            ├── Cliente.java
-            ├── Restaurante.java
-            ├── ItemCardapio.java
-            └── Entregador.java
+        │   ├── Pedido.java
+        │   ├── PedidoPresencial.java
+        │   ├── PedidoDelivery.java
+        │   ├── PedidoApp.java
+        │   ├── Cliente.java
+        │   ├── Restaurante.java
+        │   ├── ItemCardapio.java
+        │   └── Entregador.java
+        └── pagamento/
+            ├── PagamentoFactory.java
+            ├── ProcessadorPagamento.java
+            ├── GeradorComprovante.java
+            ├── ValidadorAntifraude.java
+            ├── PagFacilFactory.java
+            ├── BancoDoValeFactory.java
+            ├── ProcessadorPagFacil.java
+            ├── ProcessadorBancoDoVale.java
+            ├── ComprovantePagFacil.java
+            ├── ComprovanteBancoDoVale.java
+            ├── AntifraudePagFacil.java
+            ├── AntifraudeBancoDoVale.java
+            └── ServicoPagamento.java
 ```
-
 ## Declaração de uso de IA
 
 A equipe usa ferramentas de IA como apoio no projeto, conforme permitido pelo enunciado. A IA foi usada para:
