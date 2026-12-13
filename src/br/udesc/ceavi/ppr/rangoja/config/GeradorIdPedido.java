@@ -1,14 +1,13 @@
+package br.udesc.ceavi.ppr.rangoja.config;
+
 public class GeradorIdPedido {
 
     private static final GeradorIdPedido INSTANCIA = new GeradorIdPedido();
     private int contador = 0;
 
-    private GeradorIdPedido() {
-    }
+    private GeradorIdPedido() {}
 
-    public static GeradorIdPedido getInstance() {
-        return INSTANCIA;
-    }
+    public static GeradorIdPedido getInstance() { return INSTANCIA; }
 
     public synchronized String proximoId() {
         contador++;

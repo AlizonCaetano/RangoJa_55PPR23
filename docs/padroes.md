@@ -14,15 +14,15 @@ O Singleton resolve isso garantindo que a classe tenha uma única instância e q
 
 **Classes participantes:**
 
-- `ConfiguracaoPlataforma`, em `src/br/udesc/ceavi/ppr/rangoja/ConfiguracaoPlataforma.java`, guarda a taxa de serviço, o raio máximo e a taxa de atendimento por telefone, todos somente leitura.
-- `GeradorIdPedido`, em `src/br/udesc/ceavi/ppr/rangoja/GeradorIdPedido.java`, mantém o contador único e devolve o próximo número no formato PED-000001.
+- `ConfiguracaoPlataforma`, em `src/br/udesc/ceavi/ppr/rangoja/config/ConfiguracaoPlataforma.java`, guarda a taxa de serviço, o raio máximo e a taxa de atendimento por telefone, todos somente leitura.
+- `GeradorIdPedido`, em `src/br/udesc/ceavi/ppr/rangoja/config/GeradorIdPedido.java`, mantém o contador único e devolve o próximo número no formato PED-000001.
 - `Main`, em `src/br/udesc/ceavi/ppr/rangoja/Main.java`, é o único lugar que chama `getInstance()` e passa os objetos adiante.
 
 **Diagrama:**
 
 ![Diagrama de classes do Singleton](diagramas/singleton.png)
 
-Eu desenhei esse diagrama primeiro no UMLet, mandei para a IA e ela redesenhou nesse formato, mantendo as mesmas classes e ligações. O arquivo editável está em `docs/diagramas/singleton.uxf` e abre direto no UMLet. Os atributos e métodos sublinhados são os estáticos, que pertencem à classe e não ao objeto.
+O diagrama foi desenhado no UMLet. Os atributos e métodos sublinhados são os estáticos, que pertencem à classe e não ao objeto.
 
 **Alternativa descartada:**
 
@@ -48,11 +48,33 @@ A dependência escondida é quando uma classe usa o Singleton sem deixar isso vi
 
 **Problema:**
 
+O RF04 pede que o sistema crie pedidos diferentes conforme o canal de venda: balcão, telefone e aplicativo. Cada canal tem suas próprias regras — o presencial não tem entregador nem taxa de entrega, o delivery exige endereço e atribui um entregador, o app registra um código de rastreamento. Antes do padrão, a classe `Cliente` criava o `Pedido` diretamente com `new Pedido(...)`, o que significava que toda essa lógica de canal ou ficaria espalhada em `if/else` dentro do `Cliente` ou seria empurrada para quem chama o método. As duas opções violam o princípio de responsabilidade única e tornam difícil adicionar um novo canal sem mexer em código existente.
+
+Para entender o que era necessário, revisamos o capítulo do livro *Design Patterns* (GoF) e o Refactoring Guru. O Factory Method resolve o problema tirando da classe cliente a responsabilidade de decidir qual objeto concreto criar. Em vez de chamar `new` diretamente, o cliente fala com uma interface de criação e cada implementação dessa interface sabe como montar o objeto certo para o seu contexto.
+
+A primeira decisão foi transformar `Pedido` em classe abstrata. Ela passa a concentrar tudo que é comum a qualquer pedido — atributos `protected` (numero, cliente, restaurante, entregador, itens, subtotal, status, canal), `adicionarItem()` e `calcularSubtotal()` — e as subclasses herdam esse comportamento sem precisar reescrever. `PedidoPresencial`, `PedidoDelivery` e `PedidoApp` estendem `Pedido` e cada uma adiciona só o que é específico do seu canal.
+
+A segunda decisão foi criar a interface `PedidoFactory` com o método `criarPedido(cliente, restaurante, numero)`. Essa interface é o contrato que diz "qualquer criador de pedido precisa saber fazer isso". Cada canal tem a sua factory concreta (`PedidoPresencialFactory`, `PedidoDeliveryFactory`, `PedidoAppFactory`) que implementa esse contrato e instancia a subclasse correta. O `Cliente.fazerPedido()` deixou de chamar `new` e passou a receber uma `PedidoFactory` por parâmetro, delegando a criação para ela. Com isso, adicionar um novo canal no futuro significa criar uma nova factory e uma nova subclasse, sem tocar em `Cliente` nem em `Pedido`.
+
 **Classes participantes:**
+
+- `Pedido` (produto abstrato), em `src/br/udesc/ceavi/ppr/rangoja/model/Pedido.java` — define a interface comum e o comportamento compartilhado de todos os pedidos.
+- `PedidoPresencial`, `PedidoDelivery`, `PedidoApp` (produtos concretos), em `src/br/udesc/ceavi/ppr/rangoja/model/` — cada um implementa as regras do seu canal.
+- `PedidoFactory` (creator abstrato), em `src/br/udesc/ceavi/ppr/rangoja/factory/PedidoFactory.java` — interface com o método `criarPedido()`.
+- `PedidoPresencialFactory`, `PedidoDeliveryFactory`, `PedidoAppFactory` (creators concretos), em `src/br/udesc/ceavi/ppr/rangoja/factory/` — cada um instancia a subclasse de `Pedido` correspondente ao seu canal.
+- `Cliente`, em `src/br/udesc/ceavi/ppr/rangoja/model/Cliente.java` — recebe uma `PedidoFactory` em `fazerPedido()` e delega a criação sem saber qual subclasse será instanciada.
 
 **Diagrama:**
 
+![Diagrama de classes do Factory Method](diagramas/factory_method.png)
+
+O diagrama foi esboçado no UMLet e refinado com apoio da IA, mantendo as mesmas classes e ligações definidas pela equipe.
+
 **Alternativa descartada:**
+
+A alternativa mais óbvia seria manter `Pedido` como classe concreta e colocar um `switch` no `Cliente.fazerPedido()` para decidir qual configuração aplicar conforme o canal. Essa abordagem funciona para três canais, mas a cada novo canal o `switch` cresce, o `Cliente` precisa ser alterado e qualquer erro nessa alteração pode quebrar os canais que já funcionavam. O Open/Closed Principle diz que uma classe deve estar aberta para extensão e fechada para modificação, e o `switch` vai na direção contrária.
+
+Também consideramos manter o `Cliente` criando o `Pedido` diretamente e passando o canal como parâmetro do tipo `String` ou enum. O problema é que a lógica específica de cada canal (endereço obrigatório no delivery, rastreamento no app) ainda precisaria estar em algum lugar, e esse lugar acabaria sendo o `Cliente` ou uma série de `if/else` espalhada pelo código. Com o Factory Method cada canal cuida da própria criação, e o `Cliente` não precisa saber nada sobre isso.
 
 ### Abstract Factory
 
