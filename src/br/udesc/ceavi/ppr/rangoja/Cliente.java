@@ -1,5 +1,3 @@
-package br.udesc.ceavi.ppr.rangoja;
-
 import java.util.List;
 
 public class Cliente {

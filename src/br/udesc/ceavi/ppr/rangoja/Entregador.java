@@ -1,4 +1,3 @@
-package br.udesc.ceavi.ppr.rangoja;
 public class Entregador {
 
     private String id;

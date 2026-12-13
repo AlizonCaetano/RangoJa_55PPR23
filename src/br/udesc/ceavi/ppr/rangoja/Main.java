@@ -1,5 +1,3 @@
-package br.udesc.ceavi.ppr.rangoja;
-
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -26,4 +24,5 @@ public class Main {
 
         System.out.println("Pedido " + pedido.getNumero() + " | Subtotal: R$ " + pedido.getSubtotal());
     }
+
 }
