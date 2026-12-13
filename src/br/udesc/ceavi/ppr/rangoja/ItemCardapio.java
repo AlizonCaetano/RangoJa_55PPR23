@@ -1,3 +1,5 @@
+package br.udesc.ceavi.ppr.rangoja;
+
 import java.math.BigDecimal;
 
 public class ItemCardapio {
