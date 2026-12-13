@@ -1,6 +1,15 @@
+package br.udesc.ceavi.ppr.rangoja;
+
+import br.udesc.ceavi.ppr.rangoja.config.ConfiguracaoPlataforma;
+import br.udesc.ceavi.ppr.rangoja.config.GeradorIdPedido;
+import br.udesc.ceavi.ppr.rangoja.factory.PedidoAppFactory;
+import br.udesc.ceavi.ppr.rangoja.factory.PedidoDeliveryFactory;
+import br.udesc.ceavi.ppr.rangoja.factory.PedidoFactory;
+import br.udesc.ceavi.ppr.rangoja.factory.PedidoPresencialFactory;
+import br.udesc.ceavi.ppr.rangoja.model.*;
+
 import java.math.BigDecimal;
 import java.text.NumberFormat;
-import java.util.List;
 import java.util.Locale;
 
 public class Main {
@@ -26,13 +35,32 @@ public class Main {
         restaurante.adicionarItem(xBurger);
 
         Cliente cliente = new Cliente("C1", "Ana Silva", "(47) 99999-0000", "Rua XV de Novembro, 100");
-        Pedido pedido = cliente.fazerPedido(gerador.proximoId(), restaurante, List.of(xBurger));
 
+        // Pedido presencial
+        PedidoFactory presencialFactory = new PedidoPresencialFactory();
+        Pedido pedidoPresencial = cliente.fazerPedido(presencialFactory, gerador.proximoId(), restaurante);
+        pedidoPresencial.adicionarItem(xBurger);
+        System.out.println("Pedido " + pedidoPresencial.getNumero()
+                + " [" + pedidoPresencial.getCanal() + "]"
+                + " | Subtotal: " + REAL.format(pedidoPresencial.getSubtotal()));
+
+        // Pedido delivery
+        PedidoFactory deliveryFactory = new PedidoDeliveryFactory();
+        Pedido pedidoDelivery = cliente.fazerPedido(deliveryFactory, gerador.proximoId(), restaurante);
+        pedidoDelivery.adicionarItem(xBurger);
         Entregador entregador = new Entregador("E1", "Carlos", "Moto", true);
-        entregador.aceitarEntrega(pedido);
-        System.out.println("Pedido " + pedido.getNumero() + " | Subtotal: " + REAL.format(pedido.getSubtotal()));
+        entregador.aceitarEntrega(pedidoDelivery);
+        System.out.println("Pedido " + pedidoDelivery.getNumero()
+                + " [" + pedidoDelivery.getCanal() + "]"
+                + " | Subtotal: " + REAL.format(pedidoDelivery.getSubtotal()));
 
-        Pedido segundoPedido = cliente.fazerPedido(gerador.proximoId(), restaurante, List.of(xBurger));
-        System.out.println("Pedido " + segundoPedido.getNumero() + " | Subtotal: " + REAL.format(segundoPedido.getSubtotal()));
+        // Pedido app
+        PedidoFactory appFactory = new PedidoAppFactory();
+        PedidoApp pedidoApp = (PedidoApp) cliente.fazerPedido(appFactory, gerador.proximoId(), restaurante);
+        pedidoApp.adicionarItem(xBurger);
+        System.out.println("Pedido " + pedidoApp.getNumero()
+                + " [" + pedidoApp.getCanal() + "]"
+                + " | Rastreamento: " + pedidoApp.gerarRastreamento()
+                + " | Subtotal: " + REAL.format(pedidoApp.getSubtotal()));
     }
 }

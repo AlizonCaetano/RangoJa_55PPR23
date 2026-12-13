@@ -116,21 +116,31 @@ RangoJa_55PPR23/
 ├── README.md
 ├── docs/
 │   ├── diagramas/
-│   │   ├── singleton.png
-│   │   └── singleton.uxf
+│   │   ├── diagrama_inicial.pdf
+│   │   ├── factory_method.png
+│   │   └── singleton.png
 │   ├── 02 - Projeto RangoJá - Enunciado.pdf
-│   ├── diagrama_inicial.pdf
 │   └── padroes.md
 └── src/
     └── br/udesc/ceavi/ppr/rangoja/
-        ├── Cliente.java
-        ├── ConfiguracaoPlataforma.java
-        ├── Entregador.java
-        ├── GeradorIdPedido.java
-        ├── ItemCardapio.java
         ├── Main.java
-        ├── Pedido.java
-        └── Restaurante.java
+        ├── config/
+        │   ├── ConfiguracaoPlataforma.java
+        │   └── GeradorIdPedido.java
+        ├── factory/
+        │   ├── PedidoFactory.java
+        │   ├── PedidoPresencialFactory.java
+        │   ├── PedidoDeliveryFactory.java
+        │   └── PedidoAppFactory.java
+        └── model/
+            ├── Pedido.java
+            ├── PedidoPresencial.java
+            ├── PedidoDelivery.java
+            ├── PedidoApp.java
+            ├── Cliente.java
+            ├── Restaurante.java
+            ├── ItemCardapio.java
+            └── Entregador.java
 ```
 
 ## Declaração de uso de IA

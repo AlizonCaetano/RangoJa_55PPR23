@@ -1,3 +1,5 @@
+package br.udesc.ceavi.ppr.rangoja.config;
+
 import java.math.BigDecimal;
 
 public class ConfiguracaoPlataforma {
@@ -13,19 +15,9 @@ public class ConfiguracaoPlataforma {
         this.taxaAtendimentoTelefone = new BigDecimal("3.00");
     }
 
-    public static ConfiguracaoPlataforma getInstance() {
-        return INSTANCIA;
-    }
+    public static ConfiguracaoPlataforma getInstance() { return INSTANCIA; }
 
-    public BigDecimal getTaxaServico() {
-        return taxaServico;
-    }
-
-    public BigDecimal getRaioMaximoKm() {
-        return raioMaximoKm;
-    }
-
-    public BigDecimal getTaxaAtendimentoTelefone() {
-        return taxaAtendimentoTelefone;
-    }
+    public BigDecimal getTaxaServico()              { return taxaServico; }
+    public BigDecimal getRaioMaximoKm()             { return raioMaximoKm; }
+    public BigDecimal getTaxaAtendimentoTelefone()  { return taxaAtendimentoTelefone; }
 }
