@@ -80,10 +80,43 @@ Também consideramos manter o `Cliente` criando o `Pedido` diretamente e passand
 
 **Problema:**
 
+O RF05 pede que o RangoJá permita o pagamento dos pedidos por diferentes provedores. Cada provedor possui três componentes que precisam trabalhar em conjunto: o processador de pagamento, o gerador de comprovante e o validador antifraude. Se cada componente fosse criado separadamente, seria possível processar um pagamento pelo PagFacil e tentar emitir um comprovante pelo BancoDoVale, por exemplo.
+
+O Abstract Factory resolve esse problema agrupando a criação dos componentes em uma única fábrica para cada provedor. Dessa forma, ao escolher uma fábrica, escolhemos toda a família de produtos. Na implementação, utilizamos os prefixos PAGFACIL- e BANCODOVALE- para identificar as transações de cada provedor. Os geradores de comprovantes verificam esses prefixos para evitar a emissão de comprovantes incompatíveis.
+
+Também foram definidas regras simuladas de antifraude. O PagFacil aceita pagamentos com valores positivos de até R$ 500,00, enquanto o BancoDoVale aceita valores positivos de até R$ 1.000,00.
+
+O ServicoPagamento recebe a fábrica pelo construtor, seguindo o exemplo de composição apresentado nos slides da Aula 03 e na Lista 2. O serviço não precisa conhecer as classes concretas dos provedores, pois trabalha apenas com as interfaces.
+
+
+
 **Classes participantes:**
+
+- `PagamentoFactory` (fábrica abstrata): define os três métodos de criação dos produtos.
+- `PagFacilFactory` e `BancoDoValeFactory` (fábricas concretas): criam os componentes de seus respectivos provedores.
+- `ProcessadorPagamento` (produto abstrato): define o contrato para processar um pagamento.
+- `GeradorComprovante` (produto abstrato): define o contrato para gerar o comprovante.
+- `ValidadorAntifraude` (produto abstrato): define o contrato para validar o pagamento.
+- `ProcessadorPagFacil` e `ProcessadorBancoDoVale` (produtos concretos): geram os códigos de transação de cada provedor.
+- `ComprovantePagFacil` e `ComprovanteBancoDoVale` (produtos concretos): verificam a compatibilidade da transação e geram os comprovantes.
+- `AntifraudePagFacil` e `AntifraudeBancoDoVale` (produtos concretos): implementam as regras de validação de cada provedor.
+- `ServicoPagamento` (cliente do padrão): recebe a fábrica pelo construtor, valida o pagamento, processa a transação e gera o comprovante.
+
 
 **Diagrama:**
 
+![Diagrama de classes do Abstract Factory](diagramas/abstract_factory.png)
+
+O diagrama foi elaborado no UMLet com apoio de IA, mantendo as classes, interfaces e relacionamentos da implementação.
+
 **Alternativa descartada:**
+
+Uma alternativa seria utilizar if/else ou switch dentro do ServicoPagamento para escolher individualmente o processador, o comprovante e o antifraude de acordo com o provedor selecionado. O problema dessa abordagem é que, ao adicionar um novo provedor, seria necessário modificar a classe responsável pelo pagamento. Além disso, a escolha dos três componentes poderia ficar espalhada pelo código, permitindo combinações incompatíveis.
+
+Com o Abstract Factory, podemos adicionar uma nova família de produtos criando outra fábrica concreta e seus respectivos componentes, sem precisar modificar o ServicoPagamento. Caso seja necessário adicionar um novo tipo de produto, todas as fábricas concretas precisarão ser modificadas.
+
+Foram realizados testes de pagamento utilizando os dois provedores. Um pagamento de R$ 750,00 foi recusado pelo PagFacil e aprovado pelo BancoDoVale, demonstrando que o mesmo ServicoPagamento consegue trabalhar com diferentes regras sem modificar sua implementação.
+
+A implementação foi desenvolvida com base nos exemplos apresentados nos slides da Aula 03 e na Lista 2, com apoio de IA para a geração do código e da documentação.
 
 ## Diagrama de classes geral
