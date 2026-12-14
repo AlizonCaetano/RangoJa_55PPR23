@@ -13,6 +13,16 @@ public class PedidoPresencial extends Pedido {
         this.status = "CONFIRMADO";
     }
 
+    @Override
+    public boolean permiteEntrega() {
+        return false;
+    }
+
+    @Override
+    public String getDetalhesCanal() {
+        return "Mesa: " + mesa;
+    }
+
     public String getMesa()       { return mesa; }
     public void setMesa(String m) { this.mesa = m; }
 }

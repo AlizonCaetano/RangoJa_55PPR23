@@ -41,6 +41,20 @@ public abstract class Pedido {
         return this.subtotal;
     }
 
+    public BigDecimal calcularTotal() {
+        return calcularSubtotal().add(getTaxaCanal());
+    }
+
+    public BigDecimal getTaxaCanal() {
+        return BigDecimal.ZERO;
+    }
+
+    public boolean permiteEntrega() {
+        return true;
+    }
+
+    public abstract String getDetalhesCanal();
+
     public String getNumero()            { return numero; }
     public Cliente getCliente()          { return cliente; }
     public Restaurante getRestaurante()  { return restaurante; }

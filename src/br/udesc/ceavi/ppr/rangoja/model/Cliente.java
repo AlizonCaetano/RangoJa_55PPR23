@@ -16,8 +16,8 @@ public class Cliente {
         this.endereco = endereco;
     }
 
-    public Pedido fazerPedido(PedidoFactory factory, String numero, Restaurante restaurante) {
-        return factory.criarPedido(this, restaurante, numero);
+    public Pedido fazerPedido(PedidoFactory factory, Restaurante restaurante) {
+        return factory.criarPedido(this, restaurante);
     }
 
     public String getId()       { return id; }

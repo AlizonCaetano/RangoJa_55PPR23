@@ -15,5 +15,10 @@ public class PedidoApp extends Pedido {
         return this.codigoRastreamento;
     }
 
+    @Override
+    public String getDetalhesCanal() {
+        return "Rastreamento: " + codigoRastreamento;
+    }
+
     public String getCodigoRastreamento() { return codigoRastreamento; }
 }
