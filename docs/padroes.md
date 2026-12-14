@@ -22,7 +22,7 @@ O Singleton resolve isso garantindo que a classe tenha uma única instância e q
 
 ![Diagrama de classes do Singleton](diagramas/singleton.png)
 
-O diagrama foi desenhado no UMLet. Os atributos e métodos sublinhados são os estáticos, que pertencem à classe e não ao objeto.
+O diagrama foi redesenhado na v0.7 a partir do código atual, com apoio de IA. Os atributos e métodos sublinhados são os estáticos, que pertencem à classe e não ao objeto. A `Main` é a única que depende de `getInstance()`; as seis classes da fileira do meio só guardam a referência que recebem no construtor.
 
 **Alternativa descartada:**
 
@@ -48,13 +48,13 @@ A dependência escondida é quando uma classe usa o Singleton sem deixar isso vi
 
 **Problema:**
 
-O RF04 pede que o sistema crie pedidos diferentes conforme o canal de venda: balcão, telefone e aplicativo. Cada canal tem suas próprias regras — o presencial não tem entregador nem taxa de entrega, o delivery exige endereço e atribui um entregador, o app registra um código de rastreamento. Antes do padrão, a classe `Cliente` criava o `Pedido` diretamente com `new Pedido(...)`, o que significava que toda essa lógica de canal ou ficaria espalhada em `if/else` dentro do `Cliente` ou seria empurrada para quem chama o método. As duas opções violam o princípio de responsabilidade única e tornam difícil adicionar um novo canal sem mexer em código existente.
+O RF04 pede que o sistema crie pedidos diferentes conforme o canal de venda. O RangoJá tem quatro canais: balcão, delivery, aplicativo e telefone. Cada canal tem suas próprias regras — o presencial não aceita entregador nem cobra taxa, o delivery usa o endereço do cliente como endereço de entrega, o app registra um código de rastreamento e o telefone cobra a taxa de atendimento. Antes do padrão, a classe `Cliente` criava o `Pedido` diretamente com `new Pedido(...)`, o que significava que toda essa lógica de canal ou ficaria espalhada em `if/else` dentro do `Cliente` ou seria empurrada para quem chama o método. As duas opções violam o princípio de responsabilidade única e tornam difícil adicionar um novo canal sem mexer em código existente.
 
 Para entender o que era necessário, revisamos o capítulo do livro *Design Patterns* (GoF) e o Refactoring Guru. O Factory Method resolve o problema tirando da classe cliente a responsabilidade de decidir qual objeto concreto criar. Em vez de chamar `new` diretamente, o cliente fala com uma interface de criação e cada implementação dessa interface sabe como montar o objeto certo para o seu contexto.
 
 A primeira decisão foi transformar `Pedido` em classe abstrata. Ela passa a concentrar tudo que é comum a qualquer pedido — atributos `protected` (numero, cliente, restaurante, entregador, itens, subtotal, status, canal), `adicionarItem()` e `calcularSubtotal()` — e as subclasses herdam esse comportamento sem precisar reescrever. `PedidoPresencial`, `PedidoDelivery`, `PedidoApp` e `PedidoTelefone` estendem `Pedido` e cada uma adiciona só o que é específico do seu canal.
 
-As regras de cada canal ficam em métodos que a subclasse sobrescreve: `getTaxaCanal()`, `permiteEntrega()` e `getDetalhesCanal()`. O balcão devolve `false` em `permiteEntrega()`, e o `Entregador.aceitarEntrega()` recusa o pedido. O telefone devolve a taxa de atendimento em `getTaxaCanal()`, e o `calcularTotal()` da classe abstrata soma essa taxa sem saber de qual canal ela veio. Por isso a `Main` trata qualquer pedido como `Pedido`, sem cast para a subclasse e sem `if` perguntando o canal.
+As regras de cada canal ficam em métodos que a subclasse sobrescreve: `getTaxaCanal()`, `permiteEntrega()` e `getDetalhesCanal()`. O balcão devolve `false` em `permiteEntrega()`, e o `Entregador.aceitarEntrega()` recusa o pedido. O telefone devolve a taxa de atendimento em `getTaxaCanal()`, e o `calcularTotal()` da classe abstrata soma essa taxa sem saber de qual canal ela veio. Por isso quem usa os pedidos (a `DemonstracaoE1` e o `MenuConsole`) trata qualquer pedido como `Pedido`, sem cast para a subclasse e sem `if` perguntando o canal.
 
 A segunda decisão foi criar a interface `PedidoFactory` com o método `criarPedido(cliente, restaurante)`. Essa interface é o contrato que diz "qualquer criador de pedido precisa saber fazer isso". Cada canal tem a sua factory concreta (`PedidoPresencialFactory`, `PedidoDeliveryFactory`, `PedidoAppFactory`, `PedidoTelefoneFactory`) que implementa esse contrato e instancia a subclasse correta. A fábrica também aplica a regra de criação do canal: pega o próximo número no `GeradorIdPedido` que recebeu pelo construtor, gera o rastreamento no app e busca a taxa de atendimento na `ConfiguracaoPlataforma` no telefone. O `Cliente.fazerPedido()` deixou de chamar `new` e passou a receber uma `PedidoFactory` por parâmetro, delegando a criação para ela. Com isso, adicionar um novo canal no futuro significa criar uma nova factory e uma nova subclasse, sem tocar em `Cliente` nem em `Pedido`.
 
@@ -70,11 +70,11 @@ A segunda decisão foi criar a interface `PedidoFactory` com o método `criarPed
 
 ![Diagrama de classes do Factory Method](diagramas/factory_method.png)
 
-O diagrama foi esboçado no UMLet e refinado com apoio da IA, mantendo as mesmas classes e ligações definidas pela equipe.
+O diagrama foi esboçado no UMLet pela equipe e redesenhado na v0.7 a partir do código atual, com apoio de IA, mantendo as classes e ligações definidas pela equipe. Os Singletons que os criadores recebem aparecem só como atributos (`gerador` e `config`), porque essas ligações já estão no diagrama do Singleton.
 
 **Alternativa descartada:**
 
-A alternativa mais óbvia seria manter `Pedido` como classe concreta e colocar um `switch` no `Cliente.fazerPedido()` para decidir qual configuração aplicar conforme o canal. Essa abordagem funciona para três canais, mas a cada novo canal o `switch` cresce, o `Cliente` precisa ser alterado e qualquer erro nessa alteração pode quebrar os canais que já funcionavam. O Open/Closed Principle diz que uma classe deve estar aberta para extensão e fechada para modificação, e o `switch` vai na direção contrária.
+A alternativa mais óbvia seria manter `Pedido` como classe concreta e colocar um `switch` no `Cliente.fazerPedido()` para decidir qual configuração aplicar conforme o canal. Essa abordagem até funciona com quatro canais, mas a cada novo canal o `switch` cresce, o `Cliente` precisa ser alterado e qualquer erro nessa alteração pode quebrar os canais que já funcionavam. O Open/Closed Principle diz que uma classe deve estar aberta para extensão e fechada para modificação, e o `switch` vai na direção contrária.
 
 Também consideramos manter o `Cliente` criando o `Pedido` diretamente e passando o canal como parâmetro do tipo `String` ou enum. O problema é que a lógica específica de cada canal (endereço obrigatório no delivery, rastreamento no app) ainda precisaria estar em algum lugar, e esse lugar acabaria sendo o `Cliente` ou uma série de `if/else` espalhada pelo código. Com o Factory Method cada canal cuida da própria criação, e o `Cliente` não precisa saber nada sobre isso.
 
@@ -94,22 +94,22 @@ O ServicoPagamento recebe a fábrica pelo construtor, seguindo o exemplo de comp
 
 **Classes participantes:**
 
-- `PagamentoFactory` (fábrica abstrata): define os três métodos de criação dos produtos.
-- `PagFacilFactory` e `BancoDoValeFactory` (fábricas concretas): criam os componentes de seus respectivos provedores.
-- `ProcessadorPagamento` (produto abstrato): define o contrato para processar um pagamento.
-- `GeradorComprovante` (produto abstrato): define o contrato para gerar o comprovante.
-- `ValidadorAntifraude` (produto abstrato): define o contrato para validar o pagamento.
-- `ProcessadorPagFacil` e `ProcessadorBancoDoVale` (produtos concretos): geram os códigos de transação de cada provedor.
-- `ComprovantePagFacil` e `ComprovanteBancoDoVale` (produtos concretos): verificam a compatibilidade da transação e geram os comprovantes.
-- `AntifraudePagFacil` e `AntifraudeBancoDoVale` (produtos concretos): implementam as regras de validação de cada provedor.
-- `ServicoPagamento` (cliente do padrão): recebe a fábrica pelo construtor, valida o pagamento, processa a transação e gera o comprovante.
+- `PagamentoFactory` (fábrica abstrata), em `src/br/udesc/ceavi/ppr/rangoja/pagamento/PagamentoFactory.java`: define os três métodos de criação dos produtos.
+- `PagFacilFactory` e `BancoDoValeFactory` (fábricas concretas), em `src/br/udesc/ceavi/ppr/rangoja/pagamento/PagFacilFactory.java` e `BancoDoValeFactory.java`: criam os componentes de seus respectivos provedores.
+- `ProcessadorPagamento` (produto abstrato), em `src/br/udesc/ceavi/ppr/rangoja/pagamento/ProcessadorPagamento.java`: define o contrato para processar um pagamento.
+- `GeradorComprovante` (produto abstrato), em `src/br/udesc/ceavi/ppr/rangoja/pagamento/GeradorComprovante.java`: define o contrato para gerar o comprovante.
+- `ValidadorAntifraude` (produto abstrato), em `src/br/udesc/ceavi/ppr/rangoja/pagamento/ValidadorAntifraude.java`: define o contrato para validar o pagamento.
+- `ProcessadorPagFacil` e `ProcessadorBancoDoVale` (produtos concretos), em `src/br/udesc/ceavi/ppr/rangoja/pagamento/`: geram os códigos de transação de cada provedor.
+- `ComprovantePagFacil` e `ComprovanteBancoDoVale` (produtos concretos), em `src/br/udesc/ceavi/ppr/rangoja/pagamento/`: verificam a compatibilidade da transação e geram os comprovantes.
+- `AntifraudePagFacil` e `AntifraudeBancoDoVale` (produtos concretos), em `src/br/udesc/ceavi/ppr/rangoja/pagamento/`: implementam as regras de validação de cada provedor.
+- `ServicoPagamento` (cliente do padrão), em `src/br/udesc/ceavi/ppr/rangoja/pagamento/ServicoPagamento.java`: recebe a fábrica pelo construtor, valida o pagamento, processa a transação e gera o comprovante.
 
 
 **Diagrama:**
 
 ![Diagrama de classes do Abstract Factory](diagramas/abstract_factory.png)
 
-O diagrama foi elaborado no UMLet com apoio de IA, mantendo as classes, interfaces e relacionamentos da implementação.
+O diagrama foi elaborado no UMLet com apoio de IA e redesenhado na v0.7 no mesmo formato dos outros, mantendo as classes, interfaces e relacionamentos da implementação. Nas classes concretas, os parâmetros aparecem como `(...)`; a assinatura completa está na interface correspondente. Os pequenos arcos nas linhas de «cria» marcam cruzamentos, e não ligações.
 
 **Alternativa descartada:**
 
@@ -123,8 +123,8 @@ A implementação foi desenvolvida com base nos exemplos apresentados nos slides
 
 ## Diagrama de classes geral
 
-![Diagrama de classes geral do RangoJá](diagramas/diagrama_geral.png)
+![Diagrama de classes geral do RangoJá, com uma cor por padrão](diagramas/diagrama_geral_por_padroes.png)
 
-Esse diagrama junta os três da E1 numa visão só, e cada padrão aparece com uma cor, como mostra a legenda. Azul é o Singleton, verde o Factory Method e laranja o Abstract Factory, e o cinza fica para o domínio e a `Main`. Os getters e setters ficaram de fora para o diagrama caber na página.
+Esse diagrama junta os três da E1 numa visão só, e cada padrão aparece com uma cor, como mostra a legenda. Azul é o Singleton, verde o Factory Method e laranja o Abstract Factory, roxo é o pacote `console` (roteiro de demonstração e menu) e o cinza fica para o domínio e a `Main`. Os getters e setters e os métodos auxiliares de leitura do menu ficaram de fora para o diagrama caber na página. Pelo mesmo motivo, algumas ligações aparecem só nos atributos, sem seta própria: as referências aos Singletons guardadas pelo menu, pela demonstração e pelas fábricas de pedido (estão no diagrama do Singleton), a criação das fábricas pela `Main` (descrita na nota ao lado dela) e o uso de `Restaurante`, `Cliente`, `Pedido` e `ServicoPagamento` pelo `MenuConsole`. Ele foi redesenhado na v0.7 a partir do código atual, com apoio de IA; a versão sem cores fica em [`diagramas/diagrama_geral.png`](diagramas/diagrama_geral.png).
 
-Os pontos de ligação entre os padrões ficam visíveis aqui. A `Main` é a única classe que chama `getInstance()`, as fábricas de pedido recebem o `GeradorIdPedido` (e a de telefone também a `ConfiguracaoPlataforma`) pelo construtor, e o `ServicoPagamento` recebe uma `PagamentoFactory` sem conhecer o provedor concreto.
+Os pontos de ligação entre os padrões ficam visíveis aqui. A `Main` é a única classe que chama `getInstance()` e funciona como ponto de composição: cria as fábricas de pedido e de pagamento e entrega tudo ao `MenuConsole` ou à `DemonstracaoE1`. As fábricas de pedido recebem o `GeradorIdPedido` (e a de telefone também a `ConfiguracaoPlataforma`) pelo construtor, e o `ServicoPagamento` recebe uma `PagamentoFactory` sem conhecer o provedor concreto.

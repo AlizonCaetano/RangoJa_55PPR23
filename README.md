@@ -16,31 +16,23 @@ O foco é um domínio bem projetado e fácil de estender, em que cada padrão de
 
 O RangoJá é uma aplicação de linha de comando (CLI): toda a interação acontece no terminal, sem interface gráfica. Java puro, sem frameworks nem bibliotecas externas.
 
-### Opção recomendada: Docker
-
-Com o Docker, ninguém precisa instalar o JDK: a imagem `eclipse-temurin:17-jdk` traz o compilador e a JVM, e o sistema roda igual em qualquer máquina.
-
-Requisito: [Docker](https://docs.docker.com/get-docker/) instalado e em execução.
-
-No terminal, na pasta do projeto (no VS Code: menu **Terminal > New Terminal**):
-
-```bash
-docker build -t rangoja .
-docker run --rm -it rangoja
-docker run --rm rangoja java -cp out br.udesc.ceavi.ppr.rangoja.Main demo
-docker run --rm -it --entrypoint bash rangoja
-```
-
-- `docker build` compila o código dentro da imagem. Repita esse comando sempre que alterar o código.
-- `docker run --rm -it rangoja` abre o menu interativo, em que é possível ver e cadastrar itens do cardápio, criar pedidos por canal, atribuir entregador, pagar e conferir as configurações. A opção `-it` permite digitar no terminal e a opção `--rm` remove o container ao sair.
-- `docker run --rm rangoja java -cp out br.udesc.ceavi.ppr.rangoja.Main demo` roda o roteiro de demonstração da E1 (RF01 a RF05) do início ao fim, sem pedir nada ao usuário.
-- `docker run --rm -it --entrypoint bash rangoja` abre um terminal dentro do container. O código já compilado fica em `out/`, e dá para rodar o `java -cp out br.udesc.ceavi.ppr.rangoja.Main` (com ou sem `demo`) manualmente. Para sair, digite `exit`.
-
-### Alternativa: JDK instalado na máquina
-
 Requisito: **JDK 17 ou superior**.
 
-**Terminal (Linux, macOS ou Git Bash):**
+### Opção padrão: IntelliJ
+
+O repositório já traz a configuração mínima do IntelliJ (`RangoJa_55PPR23.iml` e alguns arquivos em `.idea/`): `src/` marcado como pasta de código-fonte, Java 17, codificação UTF-8 e duas configurações de execução prontas.
+
+1. **File > Open** e escolha a pasta raiz do projeto.
+2. Se aparecer o aviso de SDK não configurado, clique em **Setup SDK** e escolha um JDK 17 ou superior (ou use **Download JDK**).
+3. No seletor de execução, no alto da janela, escolha **Main (menu)** para abrir o menu interativo ou **Main (demo)** para rodar o roteiro da E1, e clique no ▶. A saída aparece no console da IDE.
+
+A compilação do IntelliJ vai para `out/`, que fica fora do git. Os arquivos pessoais da IDE (como `.idea/workspace.xml`) também continuam ignorados.
+
+### Alternativa: terminal
+
+Os comandos são executados na pasta raiz do projeto. No IntelliJ, o terminal fica em **View > Tool Windows > Terminal** (`Alt+F12`).
+
+**Linux, macOS ou Git Bash:**
 
 ```bash
 javac -encoding UTF-8 -d out $(find src -name "*.java")
@@ -48,7 +40,7 @@ java -cp out br.udesc.ceavi.ppr.rangoja.Main        # abre o menu
 java -cp out br.udesc.ceavi.ppr.rangoja.Main demo   # roda o roteiro da E1
 ```
 
-**PowerShell (Windows, inclusive o terminal do IntelliJ):**
+**PowerShell (Windows, que é o terminal padrão do IntelliJ no Windows):**
 
 ```powershell
 javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
@@ -58,15 +50,7 @@ java -cp out br.udesc.ceavi.ppr.rangoja.Main demo
 
 A opção `-encoding UTF-8` evita que os acentos do código quebrem em máquinas Windows, onde a codificação padrão não é UTF-8.
 
-**IntelliJ:**
-
-1. **File > Open** e escolha a pasta raiz do projeto.
-2. Em **File > Project Structure > Project**, selecione o SDK 17 (ou superior) e o Language level 17.
-3. Se `src/` não estiver marcado como fonte, clique com o botão direito nele e escolha **Mark Directory as > Sources Root**.
-4. Abra a classe `Main` e clique no ▶ ao lado do `main`. O menu aparece no console da IDE.
-5. Para rodar o roteiro de demonstração, em **Run > Edit Configurations**, coloque `demo` em **Program arguments**.
-
-As pastas `.idea/` e `out/` criadas pela IDE já estão no `.gitignore`.
+O menu interativo permite cadastrar e trocar de restaurante, ver e cadastrar itens do cardápio, criar pedidos por canal, atribuir entregador, pagar por provedor e conferir as configurações. O modo `demo` roda o roteiro da E1 (RF01 a RF05) do início ao fim, sem pedir nada ao usuário.
 
 ## Funcionalidades
 
@@ -82,7 +66,7 @@ As pastas `.idea/` e `out/` criadas pela IDE já estão no `.gitignore`.
 
 Valores monetários são representados com `BigDecimal`, para evitar erros de arredondamento de ponto flutuante.
 
-Na E1, todos os requisitos podem ser exercitados de duas formas: pelo roteiro de demonstração (`Main demo`) e pelo menu interativo (`Main` sem argumento), que permite ver e cadastrar itens do cardápio, criar pedidos por canal, atribuir entregador, pagar por provedor e conferir as configurações. O menu final que integra todas as funcionalidades é o RF14, da E3.
+Na E1, todos os requisitos podem ser exercitados de duas formas: pelo roteiro de demonstração (`Main demo`) e pelo menu interativo (`Main` sem argumento), que permite cadastrar e trocar de restaurante, ver e cadastrar itens do cardápio, criar pedidos por canal, atribuir entregador, pagar por provedor e conferir as configurações. O menu final que integra todas as funcionalidades é o RF14, da E3.
 
 ## Requisitos e padrões aplicados
 
@@ -138,9 +122,9 @@ System.out.println(servico.pagar(pedido.getNumero(), pedido.calcularTotal()));
 
 ### Diagrama de classes geral
 
-Cada cor representa um padrão, conforme a legenda.
+Cada cor representa um padrão, conforme a legenda. A versão sem cores fica em [`docs/diagramas/diagrama_geral.png`](docs/diagramas/diagrama_geral.png).
 
-![Diagrama de classes geral](docs/diagramas/diagrama_geral.png)
+![Diagrama de classes geral, com uma cor por padrão](docs/diagramas/diagrama_geral_por_padroes.png)
 
 O levantamento de todas as classes, atributos, métodos, relacionamentos e papéis de cada padrão, usado como base para o diagrama, fica em [`docs/levantamento-diagrama.md`](docs/levantamento-diagrama.md).
 
@@ -169,8 +153,9 @@ Cada card do Trello tem um prefixo que indica o tipo de trabalho:
 | `feature/main-demonstracao`    | Canal telefone, regras por canal e roteiro da E1         |
 | `feature/menu-console`         | Menu interativo de console                               |
 | `docs/readme-levantamento`     | README e levantamento para o diagrama geral              |
+| `fix/revisao-e1`               | Revisão final da E1 (v0.7): IntelliJ, documentação e diagramas |
 
-**Pull Requests:** a organização inicial e os três padrões da E1 entraram na `main` pelos PRs #1 (`chore/organizacao`), #3 (`feature/singleton`), #4 (`feature/factory_method`) e #5 (`feature/abstract-factory`).
+**Pull Requests:** a organização inicial e os três padrões da E1 entraram na `main` pelos PRs #1 (`chore/organizacao`), #3 (`feature/singleton`), #4 (`feature/factory_method`) e #5 (`feature/abstract-factory`). Depois vieram o #6 (`feature/main-demonstracao`) e o #9 (`feature/menu-console`), que levou para a `main` o menu e a documentação dos PRs encadeados #7 e #8.
 
 **Commits:** a mensagem começa com `[HUMANO]` ou `[IA]`, para deixar claro no histórico o que foi escrito pela equipe e o que foi gerado com apoio de IA.
 
@@ -188,7 +173,8 @@ Cada versão é marcada por uma tag, que registra no histórico o commit corresp
 | `v0.4`    | Abstract Factory (RF05)                                 | 13/12/2026        | Feito     |
 | `v0.5`    | Canal telefone, regras por canal e roteiro da E1        | 13/12/2026        | Feito     |
 | `v0.6`    | Menu interativo de console                              | 13/12/2026        | Feito     |
-| `v1.0`    | E1: Singleton, Factory Method e Abstract Factory        | 13/12/2026, 23h59 | Pendente  |
+| `v0.7`    | Revisão final da E1: IntelliJ, documentação e diagramas | 13/12/2026        | Feito     |
+| `v1.0`    | E1: Singleton, Factory Method e Abstract Factory        | 13/12/2026, 23h59 | Feito     |
 | `v2.0`    | E2: Builder e padrões estruturais                       | 25/01/2027, 23h59 | Pendente  |
 | `v3.0-rc` | Checkpoint da E3                                        | 31/01/2027, 23h59 | Pendente  |
 | `v3.0`    | E3: padrões comportamentais e apresentação              | 02/02/2027        | Pendente  |
@@ -197,9 +183,15 @@ Cada versão é marcada por uma tag, que registra no histórico o commit corresp
 
 ```
 RangoJa_55PPR23/
-├── .dockerignore
 ├── .gitignore
-├── Dockerfile
+├── .idea/
+│   ├── encodings.xml
+│   ├── misc.xml
+│   ├── modules.xml
+│   └── runConfigurations/
+│       ├── Main_demo.xml
+│       └── Main_menu.xml
+├── RangoJa_55PPR23.iml
 ├── README.md
 ├── docs/
 │   ├── diagramas/

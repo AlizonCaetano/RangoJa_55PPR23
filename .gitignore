@@ -3,9 +3,14 @@ out/
 bin/
 *.class
 
-# IDEs
-.idea/
+# IDEs (do IntelliJ, só a configuração mínima do projeto é versionada)
+.idea/*
+!.idea/modules.xml
+!.idea/misc.xml
+!.idea/encodings.xml
+!.idea/runConfigurations/
 *.iml
+!RangoJa_55PPR23.iml
 .vscode/
 
 # Sistema operacional
