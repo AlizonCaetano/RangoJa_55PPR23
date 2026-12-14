@@ -27,10 +27,14 @@ No terminal, na pasta do projeto (no VS Code: menu **Terminal > New Terminal**):
 ```bash
 docker build -t rangoja .
 docker run --rm -it rangoja
+docker run --rm rangoja java -cp out br.udesc.ceavi.ppr.rangoja.Main demo
+docker run --rm -it --entrypoint bash rangoja
 ```
 
 - `docker build` compila o código dentro da imagem. Repita esse comando sempre que alterar o código.
-- `docker run -it` abre o sistema no modo interativo, para que você possa digitar no terminal. A opção `--rm` remove o container ao sair.
+- `docker run --rm -it rangoja` abre o menu interativo, em que é possível ver e cadastrar itens do cardápio, criar pedidos por canal, atribuir entregador, pagar e conferir as configurações. A opção `-it` permite digitar no terminal e a opção `--rm` remove o container ao sair.
+- `docker run --rm rangoja java -cp out br.udesc.ceavi.ppr.rangoja.Main demo` roda o roteiro de demonstração da E1 (RF01 a RF05) do início ao fim, sem pedir nada ao usuário.
+- `docker run --rm -it --entrypoint bash rangoja` abre um terminal dentro do container. O código já compilado fica em `out/`, e dá para rodar o `java -cp out br.udesc.ceavi.ppr.rangoja.Main` (com ou sem `demo`) manualmente. Para sair, digite `exit`.
 
 ### Alternativa: JDK instalado na máquina
 
@@ -135,6 +139,9 @@ RangoJa_55PPR23/
         ├── config/
         │   ├── ConfiguracaoPlataforma.java
         │   └── GeradorIdPedido.java
+        ├── console/
+        │   ├── DemonstracaoE1.java
+        │   └── MenuConsole.java
         ├── factory/
         │   ├── PedidoFactory.java
         │   ├── PedidoPresencialFactory.java
