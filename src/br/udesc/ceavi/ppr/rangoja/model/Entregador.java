@@ -15,6 +15,10 @@ public class Entregador {
     }
 
     public void aceitarEntrega(Pedido pedido) {
+        if (!pedido.permiteEntrega()) {
+            throw new IllegalStateException("O pedido " + pedido.getNumero()
+                    + " (" + pedido.getCanal() + ") não tem entrega.");
+        }
         pedido.setEntregador(this);
         this.disponivel = false;
     }

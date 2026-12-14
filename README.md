@@ -8,7 +8,7 @@ O foco é um domínio bem projetado e fácil de estender, em que cada padrão de
 
 | Nome                 | GitHub          |
 | -------------------- | --------------- |
-| Alison Natan Caetano | @AlizonCaetano  |
+| Alison Caetano       | @AlizonCaetano  |
 | Caio Negrelli        | @CaioNegrelli   |
 | Jessica Schulze      | @SchulzeJessica |
 
@@ -52,7 +52,7 @@ java -cp out br.udesc.ceavi.ppr.rangoja.Main
 | RF01        | Cadastro de restaurantes e itens de cardápio                   | E1      | Pronto   |
 | RF02        | Pedidos com um ou mais itens e cálculo do subtotal             | E1      | Pronto   |
 | RF03        | Configurações globais e identificadores únicos de pedido       | E1      | Pronto   |
-| RF04        | Pedidos conforme o canal de venda                              | E1      | Pendente |
+| RF04        | Pedidos conforme o canal de venda                              | E1      | Pronto   |
 | RF05        | Pagamento por diferentes provedores                            | E1      | Pronto   |
 | RF06 a RF09 | Lanches personalizados, rastreamento, checkout e extras        | E2      | Pendente |
 | RF10 a RF14 | Frete e cupons, fluxo do pedido, status, carrinho e menu final | E3      | Pendente |
@@ -64,7 +64,7 @@ Valores monetários são representados com `BigDecimal`, para evitar erros de ar
 | Padrão           | Categoria      | Entrega | Status   |
 | ---------------- | -------------- | ------- | -------- |
 | Singleton        | Criacional     | E1      | Pronto   |
-| Factory Method   | Criacional     | E1      | Pendente |
+| Factory Method   | Criacional     | E1      | Pronto   |
 | Abstract Factory | Criacional     | E1      | Pronto   |
 | Builder          | Criacional     | E2      | Pendente |
 | Adapter          | Estrutural     | E2      | Pendente |
@@ -76,6 +76,12 @@ Valores monetários são representados com `BigDecimal`, para evitar erros de ar
 | Command          | Comportamental | E3      | Pendente |
 
 A justificativa de cada padrão (problema, classes participantes, diagrama e alternativa descartada) fica em [`docs/padroes.md`](docs/padroes.md).
+
+### Diagrama de classes geral
+
+Cada cor representa um padrão, conforme a legenda.
+
+![Diagrama de classes geral](docs/diagramas/diagrama_geral.png)
 
 ## Organização da equipe
 
@@ -116,10 +122,11 @@ RangoJa_55PPR23/
 ├── README.md
 ├── docs/
 │   ├── diagramas/
+│   │   ├── abstract_factory.png
+│   │   ├── diagrama_geral.png
 │   │   ├── diagrama_inicial.pdf
 │   │   ├── factory_method.png
 │   │   └── singleton.png
-|   |   └── abstract_factory.png
 │   ├── 02 - Projeto RangoJá - Enunciado.pdf
 │   └── padroes.md
 └── src/
@@ -132,12 +139,14 @@ RangoJa_55PPR23/
         │   ├── PedidoFactory.java
         │   ├── PedidoPresencialFactory.java
         │   ├── PedidoDeliveryFactory.java
-        │   └── PedidoAppFactory.java
-        └── model/
+        │   ├── PedidoAppFactory.java
+        │   └── PedidoTelefoneFactory.java
+        ├── model/
         │   ├── Pedido.java
         │   ├── PedidoPresencial.java
         │   ├── PedidoDelivery.java
         │   ├── PedidoApp.java
+        │   ├── PedidoTelefone.java
         │   ├── Cliente.java
         │   ├── Restaurante.java
         │   ├── ItemCardapio.java
@@ -157,6 +166,7 @@ RangoJa_55PPR23/
             ├── AntifraudeBancoDoVale.java
             └── ServicoPagamento.java
 ```
+
 ## Declaração de uso de IA
 
 A equipe usa ferramentas de IA como apoio no projeto, conforme permitido pelo enunciado. A IA foi usada para:
@@ -164,6 +174,6 @@ A equipe usa ferramentas de IA como apoio no projeto, conforme permitido pelo en
 - organizar o backlog e a estrutura inicial do repositório;
 - gerar código a partir das decisões de projeto tomadas pela equipe;
 - revisar documentação;
-- redesenhar os diagramas de classes a partir dos esboços feitos pela equipe no UMLet (os arquivos `.uxf` ficam em `docs/diagramas/`).
+- redesenhar os diagramas de classes a partir dos esboços feitos pela equipe no UMLet.
 
 As decisões de projeto (escolha das classes, interfaces e de onde cada padrão se aplica) são da equipe. Todo código gerado com apoio de IA é revisado por um integrante antes de entrar na `main`, e os commits correspondentes são marcados com o prefixo `[IA]`. Qualquer integrante está preparado para explicar qualquer parte do código.

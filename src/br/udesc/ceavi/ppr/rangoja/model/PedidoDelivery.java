@@ -13,13 +13,14 @@ public class PedidoDelivery extends Pedido {
         this.taxaEntrega = BigDecimal.ZERO;
     }
 
-    public void atribuirEntregador(Entregador entregador) {
-        this.entregador = entregador;
-        entregador.setDisponivel(false);
+    @Override
+    public BigDecimal getTaxaCanal() {
+        return taxaEntrega;
     }
 
-    public BigDecimal calcularTotal() {
-        return calcularSubtotal().add(taxaEntrega);
+    @Override
+    public String getDetalhesCanal() {
+        return "Entrega em: " + enderecoEntrega;
     }
 
     public String getEnderecoEntrega()           { return enderecoEntrega; }

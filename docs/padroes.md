@@ -42,7 +42,7 @@ O primeiro é a concorrência. Mesmo com uma instância só, se duas threads cha
 
 O segundo é o teste. Uma classe que chama `getInstance()` lá dentro fica presa ao objeto real, e não tem como colocar um mock no lugar. O estado também sobrevive entre um teste e outro, então o contador continua de onde parou e o resultado depende da ordem em que os testes rodam.
 
-A dependência escondida é quando uma classe usa o Singleton sem deixar isso visível no construtor ou nos parâmetros, e quem lê o código não sabe que ela depende de um objeto global. Para evitar isso só a `Main` chama `getInstance()`, uma única vez, e passa o resultado adiante. O `Cliente` recebe o número do pedido por parâmetro e não sabe que existe um gerador, e quando os criadores do Factory Method entrarem eles vão receber os dois objetos pelo construtor. Assim a dependência aparece na assinatura de quem usa, e num teste dá para passar outro valor sem mexer no Singleton.
+A dependência escondida é quando uma classe usa o Singleton sem deixar isso visível no construtor ou nos parâmetros, e quem lê o código não sabe que ela depende de um objeto global. Para evitar isso só a `Main` chama `getInstance()`, uma única vez, e passa o resultado adiante. Com o Factory Method pronto, cada fábrica de pedido recebe o `GeradorIdPedido` pelo construtor e a `PedidoTelefoneFactory` recebe também a `ConfiguracaoPlataforma`, de onde tira a taxa de atendimento. O `Cliente` não sabe que existe um gerador, ele só entrega a fábrica e recebe o pedido já numerado. Assim a dependência aparece na assinatura de quem usa, e num teste dá para passar outro valor sem mexer no Singleton.
 
 ### Factory Method
 
@@ -52,16 +52,18 @@ O RF04 pede que o sistema crie pedidos diferentes conforme o canal de venda: bal
 
 Para entender o que era necessário, revisamos o capítulo do livro *Design Patterns* (GoF) e o Refactoring Guru. O Factory Method resolve o problema tirando da classe cliente a responsabilidade de decidir qual objeto concreto criar. Em vez de chamar `new` diretamente, o cliente fala com uma interface de criação e cada implementação dessa interface sabe como montar o objeto certo para o seu contexto.
 
-A primeira decisão foi transformar `Pedido` em classe abstrata. Ela passa a concentrar tudo que é comum a qualquer pedido — atributos `protected` (numero, cliente, restaurante, entregador, itens, subtotal, status, canal), `adicionarItem()` e `calcularSubtotal()` — e as subclasses herdam esse comportamento sem precisar reescrever. `PedidoPresencial`, `PedidoDelivery` e `PedidoApp` estendem `Pedido` e cada uma adiciona só o que é específico do seu canal.
+A primeira decisão foi transformar `Pedido` em classe abstrata. Ela passa a concentrar tudo que é comum a qualquer pedido — atributos `protected` (numero, cliente, restaurante, entregador, itens, subtotal, status, canal), `adicionarItem()` e `calcularSubtotal()` — e as subclasses herdam esse comportamento sem precisar reescrever. `PedidoPresencial`, `PedidoDelivery`, `PedidoApp` e `PedidoTelefone` estendem `Pedido` e cada uma adiciona só o que é específico do seu canal.
 
-A segunda decisão foi criar a interface `PedidoFactory` com o método `criarPedido(cliente, restaurante, numero)`. Essa interface é o contrato que diz "qualquer criador de pedido precisa saber fazer isso". Cada canal tem a sua factory concreta (`PedidoPresencialFactory`, `PedidoDeliveryFactory`, `PedidoAppFactory`) que implementa esse contrato e instancia a subclasse correta. O `Cliente.fazerPedido()` deixou de chamar `new` e passou a receber uma `PedidoFactory` por parâmetro, delegando a criação para ela. Com isso, adicionar um novo canal no futuro significa criar uma nova factory e uma nova subclasse, sem tocar em `Cliente` nem em `Pedido`.
+As regras de cada canal ficam em métodos que a subclasse sobrescreve: `getTaxaCanal()`, `permiteEntrega()` e `getDetalhesCanal()`. O balcão devolve `false` em `permiteEntrega()`, e o `Entregador.aceitarEntrega()` recusa o pedido. O telefone devolve a taxa de atendimento em `getTaxaCanal()`, e o `calcularTotal()` da classe abstrata soma essa taxa sem saber de qual canal ela veio. Por isso a `Main` trata qualquer pedido como `Pedido`, sem cast para a subclasse e sem `if` perguntando o canal.
+
+A segunda decisão foi criar a interface `PedidoFactory` com o método `criarPedido(cliente, restaurante)`. Essa interface é o contrato que diz "qualquer criador de pedido precisa saber fazer isso". Cada canal tem a sua factory concreta (`PedidoPresencialFactory`, `PedidoDeliveryFactory`, `PedidoAppFactory`, `PedidoTelefoneFactory`) que implementa esse contrato e instancia a subclasse correta. A fábrica também aplica a regra de criação do canal: pega o próximo número no `GeradorIdPedido` que recebeu pelo construtor, gera o rastreamento no app e busca a taxa de atendimento na `ConfiguracaoPlataforma` no telefone. O `Cliente.fazerPedido()` deixou de chamar `new` e passou a receber uma `PedidoFactory` por parâmetro, delegando a criação para ela. Com isso, adicionar um novo canal no futuro significa criar uma nova factory e uma nova subclasse, sem tocar em `Cliente` nem em `Pedido`.
 
 **Classes participantes:**
 
 - `Pedido` (produto abstrato), em `src/br/udesc/ceavi/ppr/rangoja/model/Pedido.java` — define a interface comum e o comportamento compartilhado de todos os pedidos.
-- `PedidoPresencial`, `PedidoDelivery`, `PedidoApp` (produtos concretos), em `src/br/udesc/ceavi/ppr/rangoja/model/` — cada um implementa as regras do seu canal.
+- `PedidoPresencial`, `PedidoDelivery`, `PedidoApp`, `PedidoTelefone` (produtos concretos), em `src/br/udesc/ceavi/ppr/rangoja/model/` — cada um implementa as regras do seu canal.
 - `PedidoFactory` (creator abstrato), em `src/br/udesc/ceavi/ppr/rangoja/factory/PedidoFactory.java` — interface com o método `criarPedido()`.
-- `PedidoPresencialFactory`, `PedidoDeliveryFactory`, `PedidoAppFactory` (creators concretos), em `src/br/udesc/ceavi/ppr/rangoja/factory/` — cada um instancia a subclasse de `Pedido` correspondente ao seu canal.
+- `PedidoPresencialFactory`, `PedidoDeliveryFactory`, `PedidoAppFactory`, `PedidoTelefoneFactory` (creators concretos), em `src/br/udesc/ceavi/ppr/rangoja/factory/` — cada um instancia a subclasse de `Pedido` correspondente ao seu canal.
 - `Cliente`, em `src/br/udesc/ceavi/ppr/rangoja/model/Cliente.java` — recebe uma `PedidoFactory` em `fazerPedido()` e delega a criação sem saber qual subclasse será instanciada.
 
 **Diagrama:**
@@ -120,3 +122,9 @@ Foram realizados testes de pagamento utilizando os dois provedores. Um pagamento
 A implementação foi desenvolvida com base nos exemplos apresentados nos slides da Aula 03 e na Lista 2, com apoio de IA para a geração do código e da documentação.
 
 ## Diagrama de classes geral
+
+![Diagrama de classes geral do RangoJá](diagramas/diagrama_geral.png)
+
+Esse diagrama junta os três da E1 numa visão só, e cada padrão aparece com uma cor, como mostra a legenda. Azul é o Singleton, verde o Factory Method e laranja o Abstract Factory, e o cinza fica para o domínio e a `Main`. Os getters e setters ficaram de fora para o diagrama caber na página.
+
+Os pontos de ligação entre os padrões ficam visíveis aqui. A `Main` é a única classe que chama `getInstance()`, as fábricas de pedido recebem o `GeradorIdPedido` (e a de telefone também a `ConfiguracaoPlataforma`) pelo construtor, e o `ServicoPagamento` recebe uma `PagamentoFactory` sem conhecer o provedor concreto.
