@@ -27,10 +27,14 @@ No terminal, na pasta do projeto (no VS Code: menu **Terminal > New Terminal**):
 ```bash
 docker build -t rangoja .
 docker run --rm -it rangoja
+docker run --rm rangoja java -cp out br.udesc.ceavi.ppr.rangoja.Main demo
+docker run --rm -it --entrypoint bash rangoja
 ```
 
 - `docker build` compila o código dentro da imagem. Repita esse comando sempre que alterar o código.
-- `docker run -it` abre o sistema no modo interativo, para que você possa digitar no terminal. A opção `--rm` remove o container ao sair.
+- `docker run --rm -it rangoja` abre o menu interativo, em que é possível ver e cadastrar itens do cardápio, criar pedidos por canal, atribuir entregador, pagar e conferir as configurações. A opção `-it` permite digitar no terminal e a opção `--rm` remove o container ao sair.
+- `docker run --rm rangoja java -cp out br.udesc.ceavi.ppr.rangoja.Main demo` roda o roteiro de demonstração da E1 (RF01 a RF05) do início ao fim, sem pedir nada ao usuário.
+- `docker run --rm -it --entrypoint bash rangoja` abre um terminal dentro do container. O código já compilado fica em `out/`, e dá para rodar o `java -cp out br.udesc.ceavi.ppr.rangoja.Main` (com ou sem `demo`) manualmente. Para sair, digite `exit`.
 
 ### Alternativa: JDK instalado na máquina
 
@@ -39,11 +43,30 @@ Requisito: **JDK 17 ou superior**.
 **Terminal (Linux, macOS ou Git Bash):**
 
 ```bash
-javac -d out $(find src -name "*.java")
-java -cp out br.udesc.ceavi.ppr.rangoja.Main
+javac -encoding UTF-8 -d out $(find src -name "*.java")
+java -cp out br.udesc.ceavi.ppr.rangoja.Main        # abre o menu
+java -cp out br.udesc.ceavi.ppr.rangoja.Main demo   # roda o roteiro da E1
 ```
 
-**IntelliJ:** abra a pasta do projeto, marque `src/` como Sources Root (se ainda não estiver marcado) e rode a classe `Main`. A saída aparece no console da IDE.
+**PowerShell (Windows, inclusive o terminal do IntelliJ):**
+
+```powershell
+javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
+java -cp out br.udesc.ceavi.ppr.rangoja.Main
+java -cp out br.udesc.ceavi.ppr.rangoja.Main demo
+```
+
+A opção `-encoding UTF-8` evita que os acentos do código quebrem em máquinas Windows, onde a codificação padrão não é UTF-8.
+
+**IntelliJ:**
+
+1. **File > Open** e escolha a pasta raiz do projeto.
+2. Em **File > Project Structure > Project**, selecione o SDK 17 (ou superior) e o Language level 17.
+3. Se `src/` não estiver marcado como fonte, clique com o botão direito nele e escolha **Mark Directory as > Sources Root**.
+4. Abra a classe `Main` e clique no ▶ ao lado do `main`. O menu aparece no console da IDE.
+5. Para rodar o roteiro de demonstração, em **Run > Edit Configurations**, coloque `demo` em **Program arguments**.
+
+As pastas `.idea/` e `out/` criadas pela IDE já estão no `.gitignore`.
 
 ## Funcionalidades
 
@@ -59,7 +82,9 @@ java -cp out br.udesc.ceavi.ppr.rangoja.Main
 
 Valores monetários são representados com `BigDecimal`, para evitar erros de arredondamento de ponto flutuante.
 
-## Padrões de projeto
+Na E1, todos os requisitos podem ser exercitados de duas formas: pelo roteiro de demonstração (`Main demo`) e pelo menu interativo (`Main` sem argumento), que permite ver e cadastrar itens do cardápio, criar pedidos por canal, atribuir entregador, pagar por provedor e conferir as configurações. O menu final que integra todas as funcionalidades é o RF14, da E3.
+
+## Requisitos e padrões aplicados
 
 | Padrão           | Categoria      | Entrega | Status   |
 | ---------------- | -------------- | ------- | -------- |
@@ -75,7 +100,41 @@ Valores monetários são representados com `BigDecimal`, para evitar erros de ar
 | Observer         | Comportamental | E3      | Pendente |
 | Command          | Comportamental | E3      | Pendente |
 
-A justificativa de cada padrão (problema, classes participantes, diagrama e alternativa descartada) fica em [`docs/padroes.md`](docs/padroes.md).
+A justificativa completa de cada padrão (problema, classes participantes, diagrama e alternativa descartada) fica em [`docs/padroes.md`](docs/padroes.md). Abaixo, um resumo dos padrões da E1.
+
+### Singleton (RF03)
+
+**Problema:** a configuração da plataforma (taxa de serviço, raio máximo de entrega e taxa de atendimento por telefone) e o contador dos números de pedido precisam ser únicos. Se cada canal tivesse o seu contador, dois pedidos poderiam sair com o mesmo número.
+
+**Classes:** `config/ConfiguracaoPlataforma` e `config/GeradorIdPedido`, com construtor privado e inicialização ansiosa. O `proximoId()` é `synchronized`. Só a `Main` chama `getInstance()` e repassa os objetos pelo construtor, para evitar a dependência escondida.
+
+```java
+ConfiguracaoPlataforma config = ConfiguracaoPlataforma.getInstance();
+GeradorIdPedido gerador = GeradorIdPedido.getInstance();
+canais.put("Telefone", new PedidoTelefoneFactory(gerador, config));
+```
+
+### Factory Method (RF04)
+
+**Problema:** cada canal de venda cria um pedido com regras diferentes. O balcão não tem entrega, o delivery usa o endereço do cliente, o app gera um código de rastreamento e o telefone cobra a taxa de atendimento. Sem o padrão, essa escolha viraria um `if/else` dentro do `Cliente`.
+
+**Classes:** `factory/PedidoFactory` (criador), `PedidoPresencialFactory`, `PedidoDeliveryFactory`, `PedidoAppFactory` e `PedidoTelefoneFactory` (criadores concretos), `model/Pedido` (produto abstrato) e `PedidoPresencial`, `PedidoDelivery`, `PedidoApp` e `PedidoTelefone` (produtos concretos). O `Cliente` recebe a fábrica e delega a criação.
+
+```java
+Pedido pedido = cliente.fazerPedido(canais.get(nomeCanal), restaurante);
+System.out.println("  Total: " + REAL.format(pedido.calcularTotal()));
+```
+
+### Abstract Factory (RF05)
+
+**Problema:** cada provedor de pagamento tem três componentes que precisam ser do mesmo provedor: processador, gerador de comprovante e validador antifraude. A fábrica garante que a família inteira seja compatível.
+
+**Classes:** `pagamento/PagamentoFactory` (fábrica abstrata), `PagFacilFactory` e `BancoDoValeFactory` (fábricas concretas), `ProcessadorPagamento`, `GeradorComprovante` e `ValidadorAntifraude` (produtos abstratos), seis produtos concretos e o `ServicoPagamento`, que recebe a fábrica pelo construtor.
+
+```java
+ServicoPagamento servico = new ServicoPagamento(provedores.get(provedor));
+System.out.println(servico.pagar(pedido.getNumero(), pedido.calcularTotal()));
+```
 
 ### Diagrama de classes geral
 
@@ -83,7 +142,9 @@ Cada cor representa um padrão, conforme a legenda.
 
 ![Diagrama de classes geral](docs/diagramas/diagrama_geral.png)
 
-## Organização da equipe
+O levantamento de todas as classes, atributos, métodos, relacionamentos e papéis de cada padrão, usado como base para o diagrama, fica em [`docs/levantamento-diagrama.md`](docs/levantamento-diagrama.md).
+
+## Fluxo de trabalho do grupo
 
 **Backlog:** [Trello do projeto](https://trello.com/b/hcn36mdf/rangoja-55ppr23)
 
@@ -96,21 +157,41 @@ Cada card do Trello tem um prefixo que indica o tipo de trabalho:
 | `[DOCS]`   | Documentação                                         |
 | `[GIT]`    | Versionamento e entrega                              |
 
-**Branches:** a `main` só recebe código por Pull Request aprovado. Cada padrão é desenvolvido em uma branch própria, por exemplo `feature/singleton`.
+**Branches:** a `main` só recebe código por Pull Request aprovado. Cada padrão ou etapa é desenvolvido em uma branch própria:
+
+| Branch                         | Conteúdo                                                 |
+| ------------------------------ | -------------------------------------------------------- |
+| `chore/organizacao`            | Organização inicial: README, Docker e esqueleto Java     |
+| `feature/caio-classes-dominio` | Etapa 0: classes de domínio e diagrama inicial           |
+| `feature/singleton`            | RF03: Singleton                                          |
+| `feature/factory_method`       | RF04: Factory Method                                     |
+| `feature/abstract-factory`     | RF05: Abstract Factory                                   |
+| `feature/main-demonstracao`    | Canal telefone, regras por canal e roteiro da E1         |
+| `feature/menu-console`         | Menu interativo de console                               |
+| `docs/readme-levantamento`     | README e levantamento para o diagrama geral              |
+
+**Pull Requests:** a organização inicial e os três padrões da E1 entraram na `main` pelos PRs #1 (`chore/organizacao`), #3 (`feature/singleton`), #4 (`feature/factory_method`) e #5 (`feature/abstract-factory`).
 
 **Commits:** a mensagem começa com `[HUMANO]` ou `[IA]`, para deixar claro no histórico o que foi escrito pela equipe e o que foi gerado com apoio de IA.
 
 **Revisão:** todo Pull Request passa por revisão de outro integrante antes do merge.
 
-**Versões:** cada entrega é marcada por uma tag, que registra no histórico o commit entregue.
+## Status das entregas
 
-| Tag       | Marco                                            | Prazo             |
-| --------- | ------------------------------------------------ | ----------------- |
-| `v0.1`    | Organização do projeto                           | 12/12/2026        |
-| `v1.0`    | E1: Singleton, Factory Method e Abstract Factory | 13/12/2026, 23h59 |
-| `v2.0`    | E2: Builder e padrões estruturais                | 25/01/2027, 23h59 |
-| `v3.0-rc` | Checkpoint da E3                                 | 31/01/2027, 23h59 |
-| `v3.0`    | E3: padrões comportamentais e apresentação       | 02/02/2027        |
+Cada versão é marcada por uma tag, que registra no histórico o commit correspondente. As entregas oficiais são `v1.0`, `v2.0`, `v3.0-rc` e `v3.0`.
+
+| Tag       | Marco                                                   | Data / prazo      | Status    |
+| --------- | ------------------------------------------------------- | ----------------- | --------- |
+| `v0.1`    | Organização do projeto                                  | 12/12/2026        | Feito     |
+| `v0.2`    | Singleton (RF03)                                        | 13/12/2026        | Feito     |
+| `v0.3`    | Factory Method (RF04)                                   | 13/12/2026        | Feito     |
+| `v0.4`    | Abstract Factory (RF05)                                 | 13/12/2026        | Feito     |
+| `v0.5`    | Canal telefone, regras por canal e roteiro da E1        | 13/12/2026        | Feito     |
+| `v0.6`    | Menu interativo de console                              | 13/12/2026        | Feito     |
+| `v1.0`    | E1: Singleton, Factory Method e Abstract Factory        | 13/12/2026, 23h59 | Pendente  |
+| `v2.0`    | E2: Builder e padrões estruturais                       | 25/01/2027, 23h59 | Pendente  |
+| `v3.0-rc` | Checkpoint da E3                                        | 31/01/2027, 23h59 | Pendente  |
+| `v3.0`    | E3: padrões comportamentais e apresentação              | 02/02/2027        | Pendente  |
 
 ## Estrutura do projeto
 
@@ -124,10 +205,12 @@ RangoJa_55PPR23/
 │   ├── diagramas/
 │   │   ├── abstract_factory.png
 │   │   ├── diagrama_geral.png
+│   │   ├── diagrama_geral_por_padroes.png
 │   │   ├── diagrama_inicial.pdf
 │   │   ├── factory_method.png
 │   │   └── singleton.png
 │   ├── 02 - Projeto RangoJá - Enunciado.pdf
+│   ├── levantamento-diagrama.md
 │   └── padroes.md
 └── src/
     └── br/udesc/ceavi/ppr/rangoja/
@@ -135,6 +218,9 @@ RangoJa_55PPR23/
         ├── config/
         │   ├── ConfiguracaoPlataforma.java
         │   └── GeradorIdPedido.java
+        ├── console/
+        │   ├── DemonstracaoE1.java
+        │   └── MenuConsole.java
         ├── factory/
         │   ├── PedidoFactory.java
         │   ├── PedidoPresencialFactory.java
