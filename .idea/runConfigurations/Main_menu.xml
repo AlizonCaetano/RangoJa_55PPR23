@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Main (menu)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="br.udesc.ceavi.ppr.rangoja.Main" />
+    <module name="RangoJa_55PPR23" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

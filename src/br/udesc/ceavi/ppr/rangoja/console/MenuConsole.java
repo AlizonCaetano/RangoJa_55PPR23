@@ -33,7 +33,8 @@ public class MenuConsole {
     private final Map<String, PagamentoFactory> provedores;
     private final Map<String, Opcao> opcoes = new LinkedHashMap<>();
 
-    private final Restaurante restaurante = DemonstracaoE1.criarRestaurante();
+    private final List<Restaurante> restaurantes = new ArrayList<>(List.of(DemonstracaoE1.criarRestaurante()));
+    private Restaurante restaurante = restaurantes.get(0);
     private final Cliente cliente = DemonstracaoE1.criarCliente();
     private final List<Pedido> pedidos = new ArrayList<>();
     private final Scanner entrada = new Scanner(System.in, StandardCharsets.UTF_8);
@@ -50,14 +51,16 @@ public class MenuConsole {
         this.canais = canais;
         this.provedores = provedores;
 
-        opcoes.put("1", new Opcao("Ver cardápio (RF01)", this::verCardapio));
-        opcoes.put("2", new Opcao("Cadastrar item no cardápio (RF01)", this::cadastrarItem));
-        opcoes.put("3", new Opcao("Criar pedido (RF02 e RF04)", this::criarPedido));
-        opcoes.put("4", new Opcao("Listar pedidos criados", this::listarPedidos));
-        opcoes.put("5", new Opcao("Atribuir entregador a um pedido", this::atribuirEntregador));
-        opcoes.put("6", new Opcao("Pagar pedido (RF05)", this::pagarPedido));
-        opcoes.put("7", new Opcao("Configurações e prova do Singleton (RF03)", this::mostrarConfiguracoes));
-        opcoes.put("8", new Opcao("Rodar a demonstração completa", this::rodarDemonstracao));
+        opcoes.put("1", new Opcao("Cadastrar restaurante (RF01)", this::cadastrarRestaurante));
+        opcoes.put("2", new Opcao("Trocar de restaurante", this::trocarRestaurante));
+        opcoes.put("3", new Opcao("Ver cardápio (RF01)", this::verCardapio));
+        opcoes.put("4", new Opcao("Cadastrar item no cardápio (RF01)", this::cadastrarItem));
+        opcoes.put("5", new Opcao("Criar pedido (RF02 e RF04)", this::criarPedido));
+        opcoes.put("6", new Opcao("Listar pedidos criados", this::listarPedidos));
+        opcoes.put("7", new Opcao("Atribuir entregador a um pedido", this::atribuirEntregador));
+        opcoes.put("8", new Opcao("Pagar pedido (RF05)", this::pagarPedido));
+        opcoes.put("9", new Opcao("Configurações e prova do Singleton (RF03)", this::mostrarConfiguracoes));
+        opcoes.put("10", new Opcao("Rodar a demonstração completa", this::rodarDemonstracao));
         opcoes.put("0", new Opcao("Sair", () -> executando = false));
     }
 
@@ -85,9 +88,28 @@ public class MenuConsole {
         System.out.println("Até logo!");
     }
 
+    private void cadastrarRestaurante() {
+        String nome = lerObrigatorio("Nome do restaurante: ");
+        String endereco = lerObrigatorio("Endereço: ");
+        restaurante = new Restaurante("R" + (restaurantes.size() + 1), nome, endereco);
+        restaurantes.add(restaurante);
+        System.out.println("Restaurante " + nome + " cadastrado e selecionado. Cadastre os itens pela opção 4.");
+    }
+
+    private void trocarRestaurante() {
+        List<String> nomes = new ArrayList<>();
+        restaurantes.forEach(r -> nomes.add(r.getNome() + " - " + r.getEndereco()
+                + " (" + r.getCardapio().size() + " item(ns))"));
+        restaurante = escolher("Restaurante:", nomes, restaurantes);
+        System.out.println("Restaurante selecionado: " + restaurante.getNome());
+    }
+
     private void verCardapio() {
         System.out.println(restaurante.getNome() + " - " + restaurante.getEndereco());
         List<ItemCardapio> cardapio = restaurante.getCardapio();
+        if (cardapio.isEmpty()) {
+            System.out.println("  Cardápio vazio. Use a opção 4 para cadastrar itens.");
+        }
         for (int i = 0; i < cardapio.size(); i++) {
             ItemCardapio item = cardapio.get(i);
             System.out.println("  " + (i + 1) + " - " + item.getNome() + " (" + item.getCategoria() + ") "
@@ -110,6 +132,9 @@ public class MenuConsole {
     }
 
     private void criarPedido() {
+        if (restaurante.getCardapio().isEmpty()) {
+            throw new IllegalStateException("O cardápio de " + restaurante.getNome() + " está vazio. Use a opção 4.");
+        }
         List<String> nomesCanais = new ArrayList<>(canais.keySet());
         String nomeCanal = escolher("Canal de venda:", nomesCanais, nomesCanais);
 
@@ -189,7 +214,7 @@ public class MenuConsole {
 
     private Pedido escolherPedido() {
         if (pedidos.isEmpty()) {
-            throw new IllegalStateException("Nenhum pedido criado ainda. Use a opção 3.");
+            throw new IllegalStateException("Nenhum pedido criado ainda. Use a opção 5.");
         }
         List<String> descricoes = new ArrayList<>();
         pedidos.forEach(pedido -> descricoes.add(descreverPedido(pedido)));
@@ -210,7 +235,7 @@ public class MenuConsole {
 
     private String descreverPedido(Pedido pedido) {
         String entregador = pedido.getEntregador() == null ? "-" : pedido.getEntregador().getNome();
-        return pedido.getNumero() + " [" + pedido.getCanal() + "] "
+        return pedido.getNumero() + " [" + pedido.getCanal() + "] " + pedido.getRestaurante().getNome() + " | "
                 + pedido.getItens().size() + " item(ns) | Total: " + REAL.format(pedido.calcularTotal())
                 + " | Status: " + pedido.getStatus() + " | Entregador: " + entregador;
     }

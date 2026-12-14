@@ -1,12 +1,12 @@
 # Levantamento para o diagrama de classes geral
 
-Base para desenhar o diagrama geral no UMLet. Tudo aqui foi tirado do código da branch `docs/readme-levantamento` (v0.6 + documentação), conferido com `javap -p`.
+Base para os diagramas de classes do projeto. Tudo aqui foi tirado do código da v0.7 e conferido com `javap -p`.
 
 Convenções usadas nas tabelas:
 
 - Visibilidade: `+` público, `-` privado, `#` protegido, `~` pacote.
-- Membros estáticos aparecem marcados com **(static)** e no UMLet ficam sublinhados.
-- Métodos abstratos aparecem marcados com **(abstract)** e no UMLet ficam em itálico.
+- Membros estáticos aparecem marcados com **(static)** e nos diagramas ficam sublinhados.
+- Métodos abstratos aparecem marcados com **(abstract)** e nos diagramas ficam em itálico.
 - Construtores aparecem com o nome da classe, sem tipo de retorno.
 
 Pacote raiz: `br.udesc.ceavi.ppr.rangoja`. Nas tabelas abaixo os pacotes aparecem relativos a ele.
@@ -74,7 +74,8 @@ Pacote raiz: `br.udesc.ceavi.ppr.rangoja`. Nas tabelas abaixo os pacotes aparece
 | Atributo | `- canais: Map<String, PedidoFactory>` (final) |
 | Atributo | `- provedores: Map<String, PagamentoFactory>` (final) |
 | Atributo | `- opcoes: Map<String, Opcao>` (final) |
-| Atributo | `- restaurante: Restaurante` (final) |
+| Atributo | `- restaurantes: List<Restaurante>` (final) |
+| Atributo | `- restaurante: Restaurante` (o restaurante selecionado) |
 | Atributo | `- cliente: Cliente` (final) |
 | Atributo | `- pedidos: List<Pedido>` (final) |
 | Atributo | `- entrada: Scanner` (final) |
@@ -82,6 +83,8 @@ Pacote raiz: `br.udesc.ceavi.ppr.rangoja`. Nas tabelas abaixo os pacotes aparece
 | Atributo | `- executando: boolean` |
 | Construtor | `+ MenuConsole(config: ConfiguracaoPlataforma, gerador: GeradorIdPedido, configUnica: boolean, geradorUnico: boolean, canais: Map<String, PedidoFactory>, provedores: Map<String, PagamentoFactory>)` |
 | Método | `+ executar(): void` |
+| Método | `- cadastrarRestaurante(): void` |
+| Método | `- trocarRestaurante(): void` |
 | Método | `- verCardapio(): void` |
 | Método | `- cadastrarItem(): void` |
 | Método | `- criarPedido(): void` |
@@ -378,7 +381,8 @@ Sempre no sentido origem → destino.
 | MenuConsole | GeradorIdPedido | `gerador` | 1 |
 | MenuConsole | PedidoFactory | `canais` (Map) | 0..* |
 | MenuConsole | PagamentoFactory | `provedores` (Map) | 0..* |
-| MenuConsole | Restaurante | `restaurante` | 1 |
+| MenuConsole | Restaurante | `restaurantes` (List) | 1..* |
+| MenuConsole | Restaurante | `restaurante` (selecionado) | 1 |
 | MenuConsole | Cliente | `cliente` | 1 |
 | MenuConsole | Pedido | `pedidos` (List) | 0..* |
 
@@ -424,7 +428,7 @@ As opções são criadas no construtor do menu e não existem fora dele. Fora is
 | DemonstracaoE1 | Restaurante, ItemCardapio, Cliente, Entregador, Pedido | «cria» ou variável local |
 | DemonstracaoE1 | as 4 fábricas de pedido, PagFacilFactory, BancoDoValeFactory, ServicoPagamento | «cria» |
 | MenuConsole | DemonstracaoE1 | «cria» em `rodarDemonstracao()` e chama `criarRestaurante()` / `criarCliente()` |
-| MenuConsole | ItemCardapio, Entregador, ServicoPagamento | «cria» |
+| MenuConsole | Restaurante, ItemCardapio, Entregador, ServicoPagamento | «cria» |
 
 Num diagrama geral, as dependências do `DemonstracaoE1` deixam o desenho muito carregado. Uma opção é mostrar só a dependência `MenuConsole → DemonstracaoE1` e as associações com os Singletons.
 
@@ -471,11 +475,12 @@ Num diagrama geral, as dependências do `DemonstracaoE1` deixam o desenho muito 
 | PagFacilFactory | ProcessadorPagFacil | ComprovantePagFacil | AntifraudePagFacil |
 | BancoDoValeFactory | ProcessadorBancoDoVale | ComprovanteBancoDoVale | AntifraudeBancoDoVale |
 
-## 4. Diferenças em relação ao `docs/diagramas/diagrama_geral.png` atual
+## 4. Diagramas feitos a partir deste levantamento
 
-O diagrama atual foi desenhado antes da v0.6. Para atualizá-lo:
+Os diagramas da v0.7 foram redesenhados a partir das seções 1 a 3:
 
-1. Falta o pacote `console`, com `DemonstracaoE1` e `MenuConsole` e as relações deles (seções 1 e 2).
-2. A `Main` hoje não usa mais `Cliente` nem `ServicoPagamento` diretamente. Ela chama `getInstance()`, cria as 6 fábricas e cria o `DemonstracaoE1` ou o `MenuConsole`.
-3. `Pedido.getDetalhesCanal()` é abstrato no código e deveria aparecer em itálico.
-4. O diagrama mostra `itens 1..*` entre `Pedido` e `ItemCardapio`. No código o pedido nasce com a lista vazia (0..*). O menu só cria o pedido depois que pelo menos um item é escolhido, mas a classe `Pedido` não impõe isso.
+- `docs/diagramas/diagrama_geral_por_padroes.png`: visão geral, com uma cor por padrão e legenda.
+- `docs/diagramas/diagrama_geral.png`: a mesma visão geral, sem cores.
+- `docs/diagramas/singleton.png`, `docs/diagramas/factory_method.png` e `docs/diagramas/abstract_factory.png`: diagramas de cada padrão.
+
+Nos diagramas gerais, os getters e setters, os métodos auxiliares de leitura do `MenuConsole` e as dependências locais da `DemonstracaoE1` ficaram de fora para o desenho caber na página. Pelo mesmo motivo, não há seta da `Main` para as seis fábricas (uma nota descreve a criação), das classes que recebem os Singletons até eles (estão no diagrama do Singleton) nem do `MenuConsole` para `Restaurante`, `Cliente`, `Pedido` e `ServicoPagamento`: essas ligações aparecem só nos atributos.
